@@ -1,0 +1,41 @@
+.data
+number1: .word 20       # Dividend (20)
+number2: .word 5        # Divisor (5)
+result:  .word 0        # Variable to store the quotient
+newline: .asciiz "\n"  # Newline for output formatting
+
+.text
+.globl main
+
+main:
+    # Load numbers into registers
+    lw $t0, number1      # Load dividend (number1) into $t0
+    lw $t1, number2      # Load divisor (number2) into $t1
+
+    # Initialize quotient and temporary dividend
+    li $t2, 0            # $t2 will hold the quotient (initialize to 0)
+    move $t3, $t0        # $t3 will hold the remaining dividend
+
+divide_loop:
+    blt $t3, $t1, end_loop # Exit loop if remaining dividend is less than divisor
+    sub $t3, $t3, $t1      # Subtract divisor from remaining dividend
+    addi $t2, $t2, 1       # Increment quotient
+    j divide_loop           # Repeat loop
+
+end_loop:
+    # Store the result in memory
+    sw $t2, result         # Save quotient to memory
+
+    # Print the result
+    li $v0, 1              # Print integer syscall
+    move $a0, $t2          # Move the quotient to $a0 for printing
+    syscall
+
+    # Print a newline
+    li $v0, 4              # Print string syscall
+    la $a0, newline        # Load address of newline
+    syscall
+
+    # Exit program
+    li $v0, 10             # Exit syscall
+    syscall
